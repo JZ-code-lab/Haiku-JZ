@@ -4,9 +4,6 @@ import psycopg2
 from datetime import datetime
 from openai import OpenAI
 
-# the newest OpenAI model is "gpt-5" which was released August 7, 2025.
-# do not change this unless explicitly requested by the user
-
 # Initialize OpenAI client
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
@@ -18,7 +15,7 @@ def generate_haiku(topic):
     """Generate a haiku using OpenAI based on the given topic."""
     try:
         response = client.chat.completions.create(
-            model="gpt-5",
+            model="gpt-4o",
             messages=[
                 {
                     "role": "system",
@@ -29,7 +26,7 @@ def generate_haiku(topic):
                     "content": f"Write a haiku about: {topic}"
                 }
             ],
-            max_completion_tokens=100
+            max_tokens=100
         )
         return response.choices[0].message.content.strip()
     except Exception as e:
@@ -69,14 +66,16 @@ if st.button("Generate Haiku"):
     if topic.strip():
         with st.spinner("Generating your haiku..."):
             haiku = generate_haiku(topic)
-            if not haiku.startswith("Error"):
+            if not haiku.startswith("Error") and haiku.strip():
                 save_haiku(topic, haiku)
                 st.success("Haiku generated successfully!")
                 st.markdown("---")
                 st.markdown(f"**Topic:** {topic}")
                 st.markdown(f"```\n{haiku}\n```")
-            else:
+            elif haiku.startswith("Error"):
                 st.error(haiku)
+            else:
+                st.error("Failed to generate haiku. Please try again.")
     else:
         st.warning("Please enter a topic first.")
 
